@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Жаңа жылыңмен 2027 ✨</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #02030a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff;
+    }
+
+    canvas#spaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Ортадағы басты 3 элемент (2027, Жүрек, Жаңа жылыңмен) */
+    .center-stage {
+      position: fixed;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      text-align: center;
+      pointer-events: none;
+      width: 90%;
+      max-width: 600px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-item {
+      position: absolute;
+      opacity: 0;
+      transform: scale(0.7) translateY(20px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-item.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .year-text {
+      font-size: clamp(3.6rem, 11vw, 6.2rem);
+      font-weight: 800;
+      letter-spacing: 6px;
+      background: linear-gradient(180deg, #fff6d6 0%, #f5c96b 45%, #d99b2e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(245, 201, 107, 0.7));
+      line-height: 1.05;
+    }
+
+    .sub-gold {
+      margin-top: 8px;
+      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+      letter-spacing: 3px;
+      color: #ffe8a3;
+      text-shadow: 0 0 12px rgba(255, 210, 120, 0.8);
+      text-transform: uppercase;
+    }
+
+    .heart-glow {
+      font-size: clamp(5rem, 15vw, 8.2rem);
+      line-height: 1;
+      filter: drop-shadow(0 0 25px rgba(255, 77, 136, 0.9)) drop-shadow(0 0 55px rgba(255, 130, 170, 0.55));
+      animation: heartbeat 1.6s infinite ease-in-out;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      20% { transform: scale(1.12); }
+      40% { transform: scale(0.98); }
+      60% { transform: scale(1.08); }
+    }
+
+    .greeting-text {
+      font-size: clamp(2rem, 6.5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ffd1e1, #ffffff, #ffd88a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px rgba(255, 160, 200, 0.75));
+      line-height: 1.2;
+    }
+
+    /* Айнала ұшып жүретін 3D заттар қабаты */
+    .orbit-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .orbit-obj {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      transition: filter 0.25s ease;
+    }
+
+    .orbit-obj:hover {
+      filter: drop-shadow(0 0 18px rgba(255, 220, 130, 0.95));
+    }
+
+    .orbit-icon {
+      font-size: 3.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+    }
+
+    .orbit-label {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      color: rgba(255, 245, 220, 0.92);
+      background: rgba(10, 14, 30, 0.55);
+      border: 1px solid rgba(255, 215, 130, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .floating-phrase {
+      position: absolute;
+      pointer-events: none;
+      font-size: 0.85rem;
+      color: rgba(255, 240, 245, 0.75);
+      text-shadow: 0 0 10px rgba(255, 120, 170, 0.6);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Музыка түймесі */
+    .music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 15;
+      background: rgba(15, 18, 38, 0.75);
+      border: 1px solid rgba(245, 201, 107, 0.65);
+      color: #ffe8a3;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 15px rgba(245, 201, 107, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-btn:hover {
+      background: rgba(35, 38, 70, 0.9);
+      transform: scale(1.04);
+    }
+
+    .hint-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-size: 0.82rem;
+      color: rgba(255, 236, 190, 0.82);
+      background: rgba(8, 10, 24, 0.6);
+      border: 1px solid rgba(245, 201, 107, 0.3);
+      padding: 7px 16px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Открытка (модальді терезе) */
+    .card-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(3, 5, 15, 0.75);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .card-box {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, rgba(16, 20, 44, 0.96), rgba(8, 10, 24, 0.98));
+      border: 1.5px solid rgba(245, 201, 107, 0.75);
+      border-radius: 22px;
+      padding: 30px 24px 26px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(245, 201, 107, 0.28), 0 20px 50px rgba(0, 0, 0, 0.7);
+      animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      from { transform: scale(0.82) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .card-date {
+      font-size: 0.72rem;
+      letter-spacing: 2.5px;
+      color: #f5c96b;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff3d1;
+      margin-bottom: 18px;
+    }
+
+    .card-icon {
+      font-size: 4.6rem;
+      line-height: 1;
+      margin: 10px 0 20px;
+      filter: drop-shadow(0 0 20px rgba(255, 200, 130, 0.55));
+    }
+
+    .card-message {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: #f8f4ec;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    .card-close {
+      background: linear-gradient(90deg, #e0a943, #f7d682);
+      color: #141008;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 28px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(245, 201, 107, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .card-close:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Музыка файлы (love-song.mp3 файлын осы index.html тұрған папкаға салыңыз) -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="love-song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <canvas id="spaceCanvas"></canvas>
+
+  <!-- Ортадағы 3 басты элемент -->
+  <div class="center-stage">
+    <div class="center-item active" id="center-2027">
+      <div class="year-text">2027</div>
+      <div class="sub-gold">Жаңа жылыңмен ✨</div>
+    </div>
+
+    <div class="center-item" id="center-heart">
+      <div class="heart-glow">💖</div>
+      <div class="sub-gold">Жүрек</div>
+    </div>
+
+    <div class="center-item" id="center-greeting">
+      <div class="greeting-text">Жаңа жылыңмен!</div>
+      <div class="sub-gold">2027</div>
+    </div>
+  </div>
+
+  <!-- Айнала ұшып жүретін басылатын заттар -->
+  <div class="orbit-layer" id="orbitLayer"></div>
+
+  <!-- Музыканы қосу/өшіру түймесі -->
+  <button class="music-btn" id="musicBtn" type="button">
+    <span id="musicIcon">🎵</span>
+    <span id="musicText">Love song қосу</span>
+  </button>
+
+  <div class="hint-bar">Гүлді, қарды немесе ойыншықты басыңыз ✨</div>
+
+  <!-- Открытка терезесі -->
+  <div class="card-overlay" id="cardOverlay">
+    <div class="card-box">
+      <div class="card-date">1 ҚАҢТАР, 2027</div>
+      <div class="card-title" id="cardTitle">Тілек</div>
+      <div class="card-icon" id="cardIcon">💐</div>
+      <div class="card-message" id="cardMessage"></div>
+      <button class="card-close" id="cardClose" type="button">ЖАБУ</button>
+    </div>
+  </div>
+
+  <script>
+    // ========= 1. МУЗЫКА БАСҚАРУЫ =========
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicText = document.getElementById('musicText');
+    const musicIcon = document.getElementById('musicIcon');
+    let isPlaying = false;
+
+    function updateMusicUI() {
+      if (isPlaying) {
+        musicIcon.textContent = '🔊';
+        musicText.textContent = 'Love song өшіру';
+      } else {
+        musicIcon.textContent = '🎵';
+        musicText.textContent = 'Love song қосу';
+      }
+    }
+
+    function tryPlayMusic() {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        updateMusicUI();
+      }).catch(() => {
+        isPlaying = false;
+        updateMusicUI();
+      });
+    }
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isPlaying) {
+        bgMusic.pause();
+        isPlaying = false;
+        updateMusicUI();
+      } else {
+        tryPlayMusic();
+      }
+    });
+
+    // Экранға бірінші рет басқанда музыка автоматты түрде қосылады
+    window.addEventListener('pointerdown', () => {
+      if (!isPlaying) tryPlayMusic();
+    }, { once: true });
+
+    // ========= 2. ОРТАДАҒЫ 3 ЭЛЕМЕНТТІ АУЫСТЫРУ =========
+    const centerItems = [
+      document.getElementById('center-2027'),
+      document.getElementById('center-heart'),
+      document.getElementById('center-greeting')
+    ];
+    let centerIdx = 0;
+
+    setInterval(() => {
+      centerItems[centerIdx].classList.remove('active');
+      centerIdx = (centerIdx + 1) % centerItems.length;
+      centerItems[centerIdx].classList.add('active');
+    }, 3600);
+
+    // ========= 3. АЙНАЛА ҰШЫП ЖҮРЕТІН ЗАТТАР (ОТКРЫТКАЛАР) =========
+    const orbitData = [
+      {
+        icon: '💐',
+        label: 'Гүл',
+        title: 'Саған гүл',
+        message: 'Бар әлемнің гүлі ұялады сенің көріңнен💐',
+        angle: 0
+      },
+      {
+        icon: '❄️',
+        label: 'Қар',
+        title: 'Жаңа жылдық тілек',
+        message: 'Жаңа жылда жаңа жетістіктермен өз мақсаттарымызға жетіп армандарымыз орындалсын☺️',
+        angle: (Math.PI * 2) / 3
+      },
+      {
+        icon: '🎄',
+        label: 'Ойыншық',
+        title: 'Жылы лебіз',
+        message: 'Әрдайым жүзіңнен күлкі кетпесін пішнәй❤️',
+        angle: (Math.PI * 4) / 3
+      }
+    ];
+
+    const extraPhrases = [
+      { text: '2027 ✨', angle: 0.9 },
+      { text: 'Жаңа жылыңмен ❤️', angle: 2.9 },
+      { text: 'Бәрі сен үшін 💖', angle: 4.9 }
+    ];
+
+    const orbitLayer = document.getElementById('orbitLayer');
+    const orbitElements = [];
+
+    orbitData.forEach((item) => {
+      const el = document.createElement('div');
+      el.className = 'orbit-obj';
+      el.innerHTML = `
+        <div class="orbit-icon">${item.icon}</div>
+        <div class="orbit-label">${item.label}</div>
+      `;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCard(item);
+      });
+      orbitLayer.appendChild(el);
+      orbitElements.push({ el, angle: item.angle });
+    });
+
+    const phraseElements = [];
+    extraPhrases.forEach((p) => {
+      const el = document.createElement('div');
+      el.className = 'floating-phrase';
+      el.textContent = p.text;
+      orbitLayer.appendChild(el);
+      phraseElements.push({ el, angle: p.angle });
+    });
+
+    // Открытка терезесін ашу/жабу
+    const cardOverlay = document.getElementById('cardOverlay');
+    const cardTitle = document.getElementById('cardTitle');
+    const cardIcon = document.getElementById('cardIcon');
+    const cardMessage = document.getElementById('cardMessage');
+    const cardClose = document.getElementById('cardClose');
+
+    function openCard(item) {
+      cardTitle.textContent = item.title;
+      cardIcon.textContent = item.icon;
+      cardMessage.textContent = item.message;
+      cardOverlay.classList.add('open');
+    }
+
+    function closeCard() {
+      cardOverlay.classList.remove('open');
+    }
+
+    cardClose.addEventListener('click', closeCard);
+    cardOverlay.addEventListener('click', (e) => {
+      if (e.target === cardOverlay) closeCard();
+    });
+
+    // ========= 4. ГАЛАКТИКА, ЖҰЛДЫЗДАР ЖӘНЕ ОТШАШУ CANVAS =========
+    const canvas = document.getElementById('spaceCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+
+    // Ұшып келе жатқан жұлдыздар
+    const stars = Array.from({ length: 240 }, () => ({
+      x: (Math.random() - 0.5) * 1800,
+      y: (Math.random() - 0.5) * 1200,
+      z: Math.random() * 1200 + 50,
+      color: Math.random() > 0.3 ? '#ffffff' : (Math.random() > 0.5 ? '#ffe1a8' : '#ffb8d9')
+    }));
+
+    // Галактика бөлшектері (ортада айналатын спираль)
+    const galaxyParticles = Array.from({ length: 340 }, (_, i) => {
+      const arm = i % 3;
+      const dist = Math.pow(Math.random(), 0.7) * Math.min(W, H) * 0.44;
+      const angle = arm * ((Math.PI * 2) / 3) + dist * 0.015 + (Math.random() - 0.5) * 0.7;
+      return {
+        dist,
+        angle,
+        size: Math.random() * 2.2 + 0.6,
+        color: dist < 80 ? '#fff5d6' : (Math.random() > 0.45 ? '#c693ff' : '#ff99cc'),
+        speed: 0.002 + (1 / (dist + 60)) * 0.25
+      };
+    });
+
+    // Отшашу бөлшектері
+    let fireworks = [];
+    function spawnFirework() {
+      const x = Math.random() * W * 0.8 + W * 0.1;
+      const y = Math.random() * H * 0.45 + H * 0.08;
+      const colors = ['#ffd77a', '#ff7fb0', '#8cd6ff', '#ffffff', '#c59cff'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.15;
+        const speed = Math.random() * 2.8 + 1.1;
+        fireworks.push({
+          x, y,
+          vx: Math.cos(a) * speed,
+          vy: Math.sin(a) * speed,
+          alpha: 1,
+          color,
+          size: Math.random() * 2.2 + 1
+        });
+      }
+    }
+
+    setInterval(spawnFirework, 1800);
+    spawnFirework();
+
+    let orbitTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      orbitTime += 0.0075;
+
+      // Түнгі ғарыш фоны
+      ctx.fillStyle = 'rgba(2, 3, 12, 0.26)';
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2;
+      const cy = H * 0.52;
+
+      // 1) Жұлдыздар
+      for (const s of stars) {
+        s.z -= 2.4;
+        if (s.z <= 1) {
+          s.x = (Math.random() - 0.5) * 1800;
+          s.y = (Math.random() - 0.5) * 1200;
+          s.z = 1200;
+        }
+        const k = 320 / s.z;
+        const px = s.x * k + cx;
+        const py = s.y * k + cy;
+        if (px >= 0 && px <= W && py >= 0 && py <= H) {
+          const r = (1 - s.z / 1200) * 2.2 + 0.3;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2) Ортадағы спираль галактика
+      const coreGlow = ctx.createRadialGradient(cx, cy + 40, 10, cx, cy + 40, 160);
+      coreGlow.addColorStop(0, 'rgba(255, 225, 175, 0.42)');
+      coreGlow.addColorStop(0.4, 'rgba(180, 110, 220, 0.16)');
+      coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 40, 160, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const g of galaxyParticles) {
+        g.angle += g.speed;
+        const gx = cx + Math.cos(g.angle) * g.dist * 1.35;
+        const gy = cy + 40 + Math.sin(g.angle) * g.dist * 0.42;
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(gx, gy, g.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3) Отшашулар
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const p = fireworks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.025;
+        p.alpha -= 0.014;
+        if (p.alpha <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 4) Айнала ұшып жүретін 3D заттар (гүл, қар, ойыншық)
+      const rx = Math.min(W * 0.37, 310);
+      const ry = Math.min(H * 0.19, 130);
+
+      orbitElements.forEach((item) => {
+        const a = item.angle + orbitTime;
+        const x = cx + Math.cos(a) * rx;
+        const y = cy + 28 + Math.sin(a) * ry;
+        const depth = (Math.sin(a) + 1) / 2; // 0 (артта) .. 1 (алда)
+        const scale = 0.68 + depth * 0.52;
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`;
+        item.el.style.opacity = (0.55 + depth * 0.45).toFixed(2);
+        item.el.style.zIndex = Math.round(depth * 10) + 4;
+      });
+
+      phraseElements.forEach((item) => {
+        const a = item.angle + orbitTime * 0.85;
+        const x = cx + Math.cos(a) * (rx * 1.12);
+        const y = cy + 32 + Math.sin(a) * (ry * 1.18);
+        const depth = (Math.sin(a) + 1) / 2;
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.style.opacity = (0.35 + depth * 0.55).toFixed(2);
+      });
+    }
+
+    animate();
+  </script>
+</body>
+</html>
